@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ChromaViz | Professional Color Design Studio</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        background: linear-gradient(135deg, #f0f4fa 0%, #e6edf4 100%);
+        min-height: 100vh;
+        padding: 2rem 1rem;
+    }
+
+    /* Modern glassmorphism container */
+    .app-wrapper {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    /* Header premium */
+    .premium-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.25);
+        backdrop-filter: blur(4px);
+        padding: 0.35rem 1rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: #1e2f3e;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    h1 {
+        font-size: 2.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1e2f3e 0%, #2c5f7a 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+    }
+
+    .subhead {
+        color: #5a6e7c;
+        font-weight: 500;
+        font-size: 1.05rem;
+    }
+
+    /* Main card */
+    .design-card {
+        background: rgba(255,255,255,0.96);
+        backdrop-filter: blur(0px);
+        border-radius: 2rem;
+        box-shadow: 0 25px 45px -12px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.02);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    /* Two column layout for professional feel */
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 0;
+    }
+
+    /* Left side: image area */
+    .image-studio {
+        background: #f8fafd;
+        padding: 1.8rem;
+        border-right: 1px solid #eef2f8;
+    }
+
+    .upload-zone {
+        border: 2px dashed #cbdde9;
+        border-radius: 1.5rem;
+        padding: 2rem 1rem;
+        text-align: center;
+        background: #ffffff;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        margin-bottom: 1.5rem;
+    }
+
+    .upload-zone:hover {
+        border-color: #3b82f6;
+        background: #fafcff;
+    }
+
+    .upload-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .upload-text {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .upload-hint {
+        font-size: 0.75rem;
+        color: #7f8c8d;
+    }
+
+    input[type="file"] {
+        display: none;
+    }
+
+    .preview-container {
+        background: #f1f5f9;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    #preview {
+        max-width: 100%;
+        max-height: 520px;
+        object-fit: contain;
+        transition: filter 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        display: block;
+        border-radius: 1rem;
+    }
+
+    .placeholder-preview {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .placeholder-preview span {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Right sidebar: controls */
+    .controls-sidebar {
+        background: #ffffff;
+        padding: 1.8rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .section-title {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-bottom: 2px solid #eef2ff;
+        padding-bottom: 0.75rem;
+    }
+
+    .filter-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.2rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .filter-btn:hover {
+        background: #f1f5f9;
+        transform: translateX(4px);
+        border-color: #cbd5e1;
+    }
+
+    .filter-btn.active {
+        background: #1e2f3e;
+        border-color: #1e2f3e;
+        color: white;
+        box-shadow: 0 6px 12px -6px rgba(0,0,0,0.15);
+    }
+
+    .filter-emoji {
+        font-size: 1.3rem;
+    }
+
+    .reset-btn {
+        background: #fff1f0;
+        border-color: #fed7d7;
+        color: #b91c1c;
+        margin-top: 0.5rem;
+    }
+
+    .reset-btn:hover {
+        background: #fee2e2;
+        transform: translateX(4px);
+    }
+
+    .info-panel {
+        background: #f1f5f9;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-top: auto;
+        font-size: 0.75rem;
+        color: #475569;
+        text-align: center;
+        border: 1px solid #e2e8f0;
+    }
+
+    .action-buttons-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .secondary-btn {
+        flex: 1;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.75rem;
+        padding: 0.6rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.8rem;
+    }
+
+    .secondary-btn:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+
+    @media (max-width: 860px) {
+        .dashboard-layout {
+            grid-template-columns: 1fr;
+        }
+        .image-studio {
+            border-right: none;
+            border-bottom: 1px solid #eef2f8;
+        }
+        h1 {
+            font-size: 2rem;
+        }
+        body {
+            padding: 1rem;
+        }
+    }
+
+    /* toast notification */
+    .toast-msg {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+        backdrop-filter: blur(8px);
+        white-space: nowrap;
+    }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="premium-header">
+        <div class="badge">✨ AI Color Stylist</div>
+        <h1>ChromaViz Studio</h1>
+        <div class="subhead">Transform your property visuals with intelligent color themes</div>
+    </div>
+
+    <div class="design-card">
+        <div class="dashboard-layout">
+            <!-- LEFT: Image zone -->
+            <div class="image-studio">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📸🖼️</div>
+                    <div class="upload-text">Click or drag to upload</div>
+                    <div class="upload-hint">JPEG, PNG, WEBP up to 12MB</div>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp">
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <div id="placeholderPreview" class="placeholder-preview">
+                        <span>🏡</span>
+                        <p>No image loaded<br><small>Upload a property photo to begin</small></p>
+                    </div>
+                    <img id="previewImage" src="" alt="Property preview" style="display: none;">
+                </div>
+
+                <div class="action-buttons-row">
+                    <button class="secondary-btn" id="removeImageBtn">🗑️ Remove photo</button>
+                    <button class="secondary-btn" id="downloadBtn">⬇️ Download preview</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: Controls -->
+            <div class="controls-sidebar">
+                <div class="section-title">
+                    <span>🎨</span> Color moods
+                </div>
+                <div class="filter-grid" id="filterList">
+                    <div class="filter-btn" data-filter="warm">
+                        <span>☀️ Warm Terracotta</span>
+                        <span class="filter-emoji">🔥</span>
+                    </div>
+                    <div class="filter-btn" data-filter="cool">
+                        <span>❄️ Arctic Breeze</span>
+                        <span class="filter-emoji">💙</span>
+                    </div>
+                    <div class="filter-btn" data-filter="pastel">
+                        <span>🌸 Pastel Serenity</span>
+                        <span class="filter-emoji">🎀</span>
+                    </div>
+                    <div class="filter-btn" data-filter="luxury">
+                        <span>💎 Noble Gold</span>
+                        <span class="filter-emoji">👑</span>
+                    </div>
+                    <div class="filter-btn" data-filter="vintage">
+                        <span>📻 Vintage Memory</span>
+                        <span class="filter-emoji">🍂</span>
+                    </div>
+                    <div class="filter-btn reset-btn" data-filter="reset">
+                        <span>⟳ Reset to original</span>
+                        <span class="filter-emoji">✨</span>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <div>💡 Professional tip: These filters simulate realistic color design schemes — perfect for interior designers, real estate, and home staging.</div>
+                    <div style="margin-top: 8px; font-size: 0.7rem;">⚡ Real-time CSS filter effect | Non-destructive</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    (function(){
+        // DOM elements
+        const fileInput = document.getElementById('fileInput');
+        const previewImg = document.getElementById('previewImage');
+        const placeholderDiv = document.getElementById('placeholderPreview');
+        const uploadZone = document.getElementById('uploadZone');
+        const removeBtn = document.getElementById('removeImageBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const toast = document.getElementById('toastMsg');
+
+        // State
+        let currentFilter = 'none';
+        let originalImageSrc = null;   // keep original data URL for reset
+        let hasImage = false;
+
+        // Helper: show toast message
+        function showMessage(text, isError = false) {
+            toast.textContent = text;
+            toast.style.opacity = '1';
+            toast.style.background = isError ? '#b91c1c' : '#1e293b';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2200);
+        }
+
+        // reset UI to placeholder
+        function resetToPlaceholder() {
+            previewImg.style.display = 'none';
+            previewImg.src = '';
+            placeholderDiv.style.display = 'flex';
+            hasImage = false;
+            originalImageSrc = null;
+            currentFilter = 'none';
+            previewImg.style.filter = 'none';
+            // remove active class from all filter buttons
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            const resetBtn = document.querySelector('.filter-btn[data-filter="reset"]');
+            if(resetBtn) resetBtn.classList.add('active');
+            else {
+                // fallback: if no active, ensure reset visual but it's fine
+            }
+        }
+
+        // load image from file
+        function loadImageFromFile(file) {
+            if(!file) return;
+            // Validate type
+            const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/bmp', 'image/jpg'];
+            if(!allowed.includes(file.type)) {
+                showMessage('❌ Invalid format. Use JPEG, PNG, WEBP', true);
+                return false;
+            }
+            if(file.size > 12 * 1024 * 1024) {
+                showMessage('📁 Image too large (max 12MB)', true);
+                return false;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imgData = e.target.result;
+                // set image src and wait load
+                previewImg.onload = function() {
+                    originalImageSrc = imgData;
+                    hasImage = true;
+                    previewImg.style.display = 'block';
+                    placeholderDiv.style.display = 'none';
+                    // reset any applied filter
+                    previewImg.style.filter = 'none';
+                    currentFilter = 'none';
+                    // update active button: reset should be active
+                    updateActiveFilterButton('reset');
+                    showMessage('✅ Image loaded — choose a color style', false);
+                };
+                previewImg.onerror = function() {
+                    showMessage('⚠️ Failed to load image, try another file', true);
+                    resetToPlaceholder();
+                };
+                previewImg.src = imgData;
+            };
+            reader.onerror = () => {
+                showMessage('File read error', true);
+            };
+            reader.readAsDataURL(file);
+            return true;
+        }
+
+        // update active style on filter panel
+        function updateActiveFilterButton(filterType) {
+            filterBtns.forEach(btn => {
+                const btnFilter = btn.getAttribute('data-filter');
+                if(btnFilter === filterType) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // professional filter presets (elevated & realistic)
+        function getFilterStyle(type) {
+            switch(type) {
+                case 'warm':
+                    // rich golden hour, cozy interiors
+                    return "sepia(0.4) saturate(1.45) hue-rotate(-6deg) brightness(1.02) contrast(1.06)";
+                case 'cool':
+                    // fresh, airy, modern blue undertone
+                    return "brightness(0.98) saturate(1.25) hue-rotate(172deg) contrast(1.02)";
+                case 'pastel':
+                    // soft, muted, dreamy
+                    return "brightness(1.07) saturate(0.68) contrast(0.93) sepia(0.06)";
+                case 'luxury':
+                    // high contrast, rich gold, elegant depth
+                    return "contrast(1.38) saturate(1.45) brightness(1.04) sepia(0.12)";
+                case 'vintage':
+                    // faded, nostalgic, old photograph feel
+                    return "sepia(0.78) contrast(0.86) brightness(0.95) saturate(0.82)";
+                case 'reset':
+                    return "none";
+                default:
+                    return "none";
+            }
+        }
+
+        // apply filter by type (string)
+        function applyDesignFilter(filterType) {
+            if(!hasImage || !previewImg.src || previewImg.style.display === 'none') {
+                showMessage('📸 Please upload an image first', true);
+                return false;
+            }
+            // reset to original image before applying if needed? no, we just apply on top.
+            // But if reset: just set to none
+            const filterCss = getFilterStyle(filterType);
+            previewImg.style.filter = filterCss;
+            currentFilter = filterType;
+            updateActiveFilterButton(filterType);
+            let friendlyName = '';
+            switch(filterType) {
+                case 'warm': friendlyName = 'Warm Terracotta'; break;
+                case 'cool': friendlyName = 'Arctic Breeze'; break;
+                case 'pastel': friendlyName = 'Pastel Serenity'; break;
+                case 'luxury': friendlyName = 'Noble Gold'; break;
+                case 'vintage': friendlyName = 'Vintage Memory'; break;
+                case 'reset': friendlyName = 'Original colors'; break;
+                default: friendlyName = filterType;
+            }
+            showMessage(`🎨 Applied: ${friendlyName}`, false);
+            return true;
+        }
+
+        // reset image filter to original
+        function resetToOriginal() {
+            if(!hasImage) {
+                showMessage('No image to reset', true);
+                return;
+            }
+            previewImg.style.filter = 'none';
+            currentFilter = 'reset';
+            updateActiveFilterButton('reset');
+            showMessage('⟳ Filter reset to original photo', false);
+        }
+
+        // remove image completely
+        function removeCurrentImage() {
+            if(hasImage) {
+                resetToPlaceholder();
+                fileInput.value = '';
+                showMessage('Photo removed', false);
+            } else {
+                showMessage('Nothing to remove', false);
+            }
+        }
+
+        // download current preview (with applied filter)
+        function downloadFilteredImage() {
+            if(!hasImage || !previewImg.src || previewImg.style.display === 'none') {
+                showMessage('No image to download', true);
+                return;
+            }
+            // create canvas and apply current filter then download
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.src = previewImg.src;
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                // apply current filter style to canvas context (temporarily)
+                const currentFilterStyle = window.getComputedStyle(previewImg).filter;
+                if(currentFilterStyle && currentFilterStyle !== 'none') {
+                    ctx.filter = currentFilterStyle;
+                }
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                // download as PNG
+                const link = document.createElement('a');
+                link.download = `chromaviz-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showMessage('📸 Image saved! (filter applied)', false);
+            };
+            img.onerror = () => {
+                showMessage('Cannot process image for download', true);
+            };
+        }
+
+        // event listeners
+        uploadZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if(file) {
+                loadImageFromFile(file);
+            }
+        });
+
+        // drag & drop support (professional touch)
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = '#eef2ff';
+            uploadZone.style.borderColor = '#3b82f6';
+        });
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.background = '#ffffff';
+            uploadZone.style.borderColor = '#cbdde9';
+        });
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = '#ffffff';
+            uploadZone.style.borderColor = '#cbdde9';
+            const files = e.dataTransfer.files;
+            if(files.length > 0) {
+                const droppedFile = files[0];
+                if(droppedFile.type.startsWith('image/')) {
+                    loadImageFromFile(droppedFile);
+                    fileInput.files = files; // sync input
+                } else {
+                    showMessage('Please drop an image file', true);
+                }
+            }
+        });
+
+        // attach filter buttons
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const filterType = btn.getAttribute('data-filter');
+                if(filterType === 'reset') {
+                    resetToOriginal();
+                } else {
+                    applyDesignFilter(filterType);
+                }
+            });
+        });
+
+        removeBtn.addEventListener('click', removeCurrentImage);
+        downloadBtn.addEventListener('click', downloadFilteredImage);
+
+        // initial active reset button
+        updateActiveFilterButton('reset');
+
+        // extra: if image loaded and later we apply filter and reset works perfectly.
+        // also, reset behavior on new image: when loading new image we reset filter to none.
+        // we already handle inside loadImageFromFile: previewImg.style.filter = 'none' and currentFilter = 'none' and update reset active
+        // ensure that resetImage works with current logic
+        console.log('ChromaViz Studio ready — professional color design');
+    })();
+</script>
+</body>
+</html>
